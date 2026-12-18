@@ -1,3 +1,4 @@
+import { downloadProductBackup, readProductBackup } from './product-transfer.js';
 import { categories, stock } from './catalog.js';
 import { assortment } from './assortment.js';
 import { renderSellerVerification, submitSellerVerification } from './seller-verification.js';
@@ -387,6 +388,34 @@ function orders() {
   return account('orders','Мои заказы', data.orders.length ? `<section class="panel stack">${data.orders.map(order => orderRow(order)).join('')}</section>` : empty('box','Заказов пока нет','После оформления заказ появится в этом разделе.'));
 }
 const sectionTab = (name,id,active) => `<a class="chip ${id === active ? 'active' : ''}" href="#seller${id ? '/' + id : ''}">${name}</a>`;
+async function importSellerBackup(file) {
+  const {store,items} = await readProductBackup(file);
+  const known = new Set(load().products.map(product => product.id));
+  const candidates = items.filter(({product}) => !known.has(product.id));
+  const saved = [];
+  let accepted;
+  try {
+    for (const {product,photos} of candidates) {
+      const photoGroup = photos.length ? uid() : undefined;
+      if (photoGroup) await saveGallery(photoGroup,photos);
+      saved.push({...product,photoGroup,image:'',photos:[]});
+    }
+    persist(state => {
+      const currentIds = new Set(state.products.map(product => product.id));
+      accepted = saved.filter(product => !currentIds.has(product.id));
+      if (state.products.length === 0 && accepted.length) state.store = store;
+      state.products = [...accepted,...state.products];
+    });
+  } catch (error) {
+    await Promise.allSettled(saved.map(product => deleteGallery(product.photoGroup)));
+    throw error;
+  }
+  const acceptedIds = new Set(accepted.map(product => product.id));
+  await Promise.allSettled(saved.filter(product => !acceptedIds.has(product.id)).map(product => deleteGallery(product.photoGroup)));
+  if (!dialog.open) render();
+  notify('Загружено: ' + accepted.length + '. Уже было: ' + (items.length - accepted.length) + '.');
+}
+
 function seller(value) {
   const sellerOrders = data.orders.filter(order => order.items.some(item => item.custom));
   const revenue = sellerOrders.filter(order => order.status !== 'cancelled').reduce((total, order) => total + order.items.filter(item => item.custom).reduce((sum,item) => sum + item.qty * item.price, 0), 0);
@@ -403,6 +432,9 @@ function seller(value) {
     body = sellerOrders.length ? `<section class="panel stack">${sellerOrders.map(order => orderRow(order,true)).join('')}</section>` : empty('box','У вас пока нет заказов','Здесь появятся заказы с товарами вашего магазина.',false);
   } else {
     body = `<section class="panel stack"><div class="row spread"><h2>Мои товары</h2>${button(icon('plus',17) + ' Добавить товар','new-product','primary small')}</div>
+      <div class="row">${button('Выгрузить товары','export-products','ghost small',data.products.length ? '' : 'disabled')}${button('Загрузить товары','import-products','ghost small')}</div>
+      <input type="file" accept=".json,application/json" id="product-backup-file" hidden>
+      <p class="dim">Файл переносит карточки и фото между браузерами. Карточки с тем же идентификатором сохраняются без изменений.</p>
       ${data.products.length ? data.products.map(product => {
         const p = getProduct(product.id);
         return `<div class="item-row"><span class="item-image">${image(p)}</span><div class="stack" style="gap:4px"><span class="item-name">${escape(p.name)}</span><div class="row"><span class="status ${p.published ? 'good' : ''}">${p.published ? 'На витрине' : 'Черновик'}</span><span class="dim">${p.qty} шт.</span></div><span class="dim">Закупка ${money(p.cost)} · ${p.retail != null ? 'ручная цена' : 'наценка ' + (p.markup ?? data.store.markup) + '%'}</span><strong>Розница ${money(p.price)}</strong></div><div class="stack">${button('Изменить','edit-product','ghost small',`data-id="${p.id}"`)}${button(p.published ? 'Скрыть' : 'Опубликовать','toggle-product','subtle small',`data-id="${p.id}"`)}</div></div>`;
@@ -881,6 +913,11 @@ document.addEventListener('click', event => {
     case 'close': dialog.close(); break;
     case 'location': modalLocation(); break;
     case 'reload-verification': renderSellerVerification(root,data.store.name); break;
+    case 'export-products':
+      control.disabled = true;
+      downloadProductBackup(load()).catch(error => notify(error.message)).finally(() => { control.disabled = false; });
+      break;
+    case 'import-products': root.querySelector('#product-backup-file')?.click(); break;
     case 'address-edit': addressEditor(id); break;
     case 'address-default':
     case 'address-remove':
@@ -1092,6 +1129,12 @@ document.addEventListener('submit', event => {
 });
 root.addEventListener('change', event => {
   const element = event.target;
+  if (element.id === 'product-backup-file') {
+    const file = element.files[0];
+    element.value = '';
+    if (file) importSellerBackup(file).catch(error => notify(error.message));
+    return;
+  }
   if (element.name === 'size') root.querySelector('#size-error').textContent = '';
   if (element.id === 'sort') {
     orderBy = element.value;

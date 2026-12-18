@@ -41,6 +41,9 @@ export async function restoreGalleries(products) {
   }));
   return missing.length > 0;
 }
+export function readGallery(group) {
+  return galleryOperation('readonly', store => store.get(group));
+}
 export async function saveGallery(group, photos) {
   await galleryOperation('readwrite', store => store.put(photos,group));
   keepURLs(group, photos);
