@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "AKKONY",
+  "short_name": "AKKONY",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#7e36e3",
+  "background_color": "#110e21",
+  "icons": [
+    {
+      "src": "assets/akkony-cyan-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/akkony-cyan-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/akkony-cyan-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

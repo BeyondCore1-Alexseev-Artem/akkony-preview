@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru" data-theme="akkony">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7e36e3">
+  <meta name="description" content="AKKONY — маркетплейс товаров для жизни, работы и движения.">
+  <title>AKKONY — маркетплейс</title>
+  <link rel="icon" href="assets/akkony.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/akkony-cyan-180.png" sizes="180x180">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="AKKONY">
+  <link rel="preload" href="assets/akony.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      const mode = JSON.parse(localStorage.getItem('akkony-market-v1'))?.profile?.theme;
+      const light = mode === 'light' || (mode === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+      const theme = light ? 'light' : mode === 'dark' || mode === 'system' ? 'dark' : 'akkony';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'akkony' ? '#7e36e3' : light ? '#ffffff' : '#131529';
+    } catch {}
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="splash" id="splash" aria-hidden="true">
+    <img src="assets/akkony.svg" alt="" width="128" height="128">
+    <span>AKKONY</span>
+  </div>
+  <a class="skip" href="#content">Перейти к содержимому</a>
+  <header id="header"></header>
+  <main class="wrap main" id="content" tabindex="-1"></main>
+  <footer id="footer"></footer>
+  <nav id="mobile" class="mobile-nav" aria-label="Основное меню"></nav>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
