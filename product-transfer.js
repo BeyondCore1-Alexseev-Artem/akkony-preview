@@ -1,5 +1,5 @@
 import { categories } from './catalog.js';
-import { readGallery } from './media.js';
+import { readGallery } from './media.js?v=transfer-1';
 
 const format = 'akkony-seller-products';
 const imageTypes = /^image\/(?:jpeg|png|webp|gif|avif)$/;

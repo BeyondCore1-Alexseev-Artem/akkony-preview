@@ -3,7 +3,7 @@ import { categories, stock } from './catalog.js';
 import { assortment } from './assortment.js';
 import { renderSellerVerification, submitSellerVerification } from './seller-verification.js';
 import { icon } from './icons.js';
-import { compressPhoto, localPhotos, restoreGalleries, saveGallery, deleteGallery } from './media.js';
+import { compressPhoto, localPhotos, restoreGalleries, saveGallery, deleteGallery } from './media.js?v=transfer-1';
 import { safe as escape, ratingMarkup, reviewScore, refreshReviewSummaries, loadReviewBoard, attachReviewActions } from './reviews.js';
 
 const key = 'akkony-market-v1';
