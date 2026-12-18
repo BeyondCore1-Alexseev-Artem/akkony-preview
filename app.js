@@ -1,5 +1,5 @@
 import { downloadProductBackup, readProductBackup } from './product-transfer.js';
-import { categories, stock } from './catalog.js';
+import { categories, stock } from './catalog.js?v=restored-1';
 import { assortment } from './assortment.js';
 import { renderSellerVerification, submitSellerVerification } from './seller-verification.js';
 import { icon } from './icons.js';

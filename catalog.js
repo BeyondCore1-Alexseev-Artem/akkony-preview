@@ -35,3 +35,16 @@ export const stock = [
   cover: { image: 'assets/' + asset + '-cover.webp', title: coverDetails[asset][0], feature: coverDetails[asset][1] },
   color: coverDetails[asset][2]
 }));
+
+stock.unshift({
+  id: 'super-kofta',
+  name: 'Супер кофта',
+  seller: 'AKKONY',
+  category: 'clothes',
+  image: 'assets/seller-products/super-kofta.webp',
+  price: 3467,
+  qty: 0,
+  description: 'Серое худи с рисунком скелета. Наличие и размеры уточняются.',
+  sizes: [],
+  published: true
+});
